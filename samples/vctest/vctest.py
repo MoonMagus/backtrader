@@ -2,31 +2,33 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+Visual Chart 6 集成测试示例
+
+本示例演示如何使用 backtrader 与 Visual Chart 6 进行集成，
+包括实时数据获取、数据重采样/回放、以及交易执行等功能。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
 import argparse
 import datetime
 
-# The above could be sent to an independent module
+# 以上导入可以移至独立模块
 import backtrader as bt
-from backtrader.utils import flushfile  # win32 quick stdout flushing
+from backtrader.utils import flushfile  # Win32 快速标准输出刷新
 from backtrader.utils.py3 import string_types
 
 
@@ -45,18 +47,18 @@ class TestStrategy(bt.Strategy):
     )
 
     def __init__(self):
-        # To control operation entries
+        # 控制交易操作入场
         self.orderid = list()
         self.order = None
 
         self.counttostop = 0
         self.datastatus = 0
 
-        # Create SMA on 2nd data
+        # 在数据上创建简单移动平均线
         self.sma = bt.indicators.MovAv.SMA(self.data, period=self.p.smaperiod)
 
         print('--------------------------------------------------')
-        print('Strategy Created')
+        print('策略已创建')
         print('--------------------------------------------------')
 
     def notify_data(self, data, status, *args, **kwargs):
@@ -145,8 +147,8 @@ class TestStrategy(bt.Strategy):
             self.datastatus += 1
 
     def start(self):
-        header = ['Datetime', 'Open', 'High', 'Low', 'Close', 'Volume',
-                  'OpenInterest', 'SMA']
+        header = ['日期时间', '开盘价', '最高价', '最低价', '收盘价', '成交量',
+                  '持仓量', 'SMA']
         print(', '.join(header))
 
         self.done = False
@@ -155,7 +157,7 @@ class TestStrategy(bt.Strategy):
 def runstrategy():
     args = parse_args()
 
-    # Create a cerebro
+    # 创建 cerebro 引擎
     cerebro = bt.Cerebro()
 
     storekwargs = dict()
@@ -245,7 +247,7 @@ def runstrategy():
         else:
             valid = datetime.timedelta(seconds=args.valid)
 
-    # Add the strategy
+    # 添加策略
     cerebro.addstrategy(TestStrategy,
                         smaperiod=args.smaperiod,
                         trade=args.trade,
@@ -258,150 +260,145 @@ def runstrategy():
                         price=args.price,
                         pstoplimit=args.pstoplimit)
 
-    # Live data ... avoid long data accumulation by switching to "exactbars"
+    # 实时数据...通过切换到 "exactbars" 模式避免长时间数据累积
     cerebro.run(exactbars=args.exactbars)
 
-    if args.plot and args.exactbars < 1:  # plot if possible
+    if args.plot and args.exactbars < 1:  # 如果可能则绘图
         cerebro.plot()
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='Test Visual Chart 6 integration')
+        description='Visual Chart 6 集成测试')
 
     parser.add_argument('--exactbars', default=1, type=int,
                         required=False, action='store',
-                        help='exactbars level, use 0/-1/-2 to enable plotting')
+                        help='exactbars 级别，使用 0/-1/-2 启用绘图')
 
     parser.add_argument('--plot',
                         required=False, action='store_true',
-                        help='Plot if possible')
+                        help='如果可能则绘图')
 
     parser.add_argument('--stopafter', default=0, type=int,
                         required=False, action='store',
-                        help='Stop after x lines of LIVE data')
+                        help='在 x 行实时数据后停止')
 
     parser.add_argument('--nostore',
                         required=False, action='store_true',
-                        help='Do not Use the store pattern')
+                        help='不使用 store 模式')
 
     parser.add_argument('--qcheck', default=0.5, type=float,
                         required=False, action='store',
-                        help=('Timeout for periodic '
-                              'notification/resampling/replaying check'))
+                        help='定期通知/重采样/回放检查的超时时间')
 
     parser.add_argument('--no-timeoffset',
                         required=False, action='store_true',
-                        help=('Do not Use TWS/System time offset for non '
-                              'timestamped prices and to align resampling'))
+                        help='不使用 TWS/系统时间偏移来处理无时间戳价格和对齐重采样')
 
     parser.add_argument('--data0', default=None,
                         required=True, action='store',
-                        help='data 0 into the system')
+                        help='输入系统的数据 0')
 
     parser.add_argument('--tradename', default=None,
                         required=False, action='store',
-                        help='Actual Trading Name of the asset')
+                        help='资产的实际交易名称')
 
     parser.add_argument('--data1', default=None,
                         required=False, action='store',
-                        help='data 1 into the system')
+                        help='输入系统的数据 1')
 
     parser.add_argument('--timezone', default=None,
                         required=False, action='store',
-                        help='timezone to get time output into (pytz names)')
+                        help='时间输出的时区（pytz 名称）')
 
     parser.add_argument('--historical',
                         required=False, action='store_true',
-                        help='do only historical download')
+                        help='仅下载历史数据')
 
     parser.add_argument('--fromdate',
                         required=False, action='store',
-                        help=('Starting date for historical download '
-                              'with format: YYYY-MM-DD[THH:MM:SS]'))
+                        help='历史数据下载的开始日期，格式：YYYY-MM-DD[THH:MM:SS]')
 
     parser.add_argument('--todate',
                         required=False, action='store',
-                        help=('End date for historical download '
-                              'with format: YYYY-MM-DD[THH:MM:SS]'))
+                        help='历史数据下载的结束日期，格式：YYYY-MM-DD[THH:MM:SS]')
 
     parser.add_argument('--smaperiod', default=5, type=int,
                         required=False, action='store',
-                        help='Period to apply to the Simple Moving Average')
+                        help='简单移动平均线的周期')
 
     pgroup = parser.add_mutually_exclusive_group(required=False)
 
     pgroup.add_argument('--replay',
                         required=False, action='store_true',
-                        help='replay to chosen timeframe')
+                        help='回放到选定的时间周期')
 
     pgroup.add_argument('--resample',
                         required=False, action='store_true',
-                        help='resample to chosen timeframe')
+                        help='重采样到选定的时间周期')
 
     parser.add_argument('--timeframe', default=bt.TimeFrame.Names[0],
                         choices=bt.TimeFrame.Names,
                         required=False, action='store',
-                        help='TimeFrame for Resample/Replay')
+                        help='重采样/回放的时间周期')
 
     parser.add_argument('--compression', default=1, type=int,
                         required=False, action='store',
-                        help='Compression for Resample/Replay')
+                        help='重采样/回放的压缩比')
 
     parser.add_argument('--no-bar2edge',
                         required=False, action='store_true',
-                        help='no bar2edge for resample/replay')
+                        help='重采样/回放不使用 bar2edge')
 
     parser.add_argument('--no-adjbartime',
                         required=False, action='store_true',
-                        help='no adjbartime for resample/replay')
+                        help='重采样/回放不使用 adjbartime')
 
     parser.add_argument('--no-rightedge',
                         required=False, action='store_true',
-                        help='no rightedge for resample/replay')
+                        help='重采样/回放不使用 rightedge')
 
     parser.add_argument('--broker',
                         required=False, action='store_true',
-                        help='Use VisualChart as broker')
+                        help='使用 VisualChart 作为经纪商')
 
     parser.add_argument('--account', default=None,
                         required=False, action='store',
-                        help='Choose broker account (else first)')
+                        help='选择经纪商账户（否则使用第一个）')
 
     parser.add_argument('--trade',
                         required=False, action='store_true',
-                        help='Do Sample Buy/Sell operations')
+                        help='执行示例买卖操作')
 
     parser.add_argument('--donotsell',
                         required=False, action='store_true',
-                        help='Do not sell after a buy')
+                        help='买入后不卖出')
 
     parser.add_argument('--exectype', default=bt.Order.ExecTypes[0],
                         choices=bt.Order.ExecTypes,
                         required=False, action='store',
-                        help='Execution to Use when opening position')
+                        help='开仓时使用的执行类型')
 
     parser.add_argument('--price', default=None, type=float,
                         required=False, action='store',
-                        help='Price in Limit orders or Stop Trigger Price')
+                        help='限价单价格或止损触发价格')
 
     parser.add_argument('--pstoplimit', default=None, type=float,
                         required=False, action='store',
-                        help='Price for the limit in StopLimit')
+                        help='止损限价单的限价')
 
     parser.add_argument('--stake', default=10, type=int,
                         required=False, action='store',
-                        help='Stake to use in buy operations')
+                        help='买入操作的交易数量')
 
     parser.add_argument('--valid', default=None,
                         required=False, action='store',
-                        help='Seconds or YYYY-MM-DD')
+                        help='有效期（秒数或 YYYY-MM-DD）')
 
     parser.add_argument('--cancel', default=0, type=int,
                         required=False, action='store',
-                        help=('Cancel a buy order after n bars in operation,'
-                              ' to be combined with orders like Limit'))
+                        help='在操作 n 根 K 线后取消买单，与限价单等订单类型配合使用')
 
     return parser.parse_args()
 

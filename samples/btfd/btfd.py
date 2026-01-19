@@ -2,28 +2,29 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+BTFD（逢跌买入）策略示例
+
+本示例实现了 "Buy The F***ing Dip" 策略，即在价格下跌时买入。
+
+参考：
+  - https://www.reddit.com/r/algotrading/comments/5jez2b/can_anyone_replicate_this_strategy/
+  - http://dark-bid.com/BTFD-only-strategy-that-matters.html
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
-
-# References:
-#  - https://www.reddit.com/r/algotrading/comments/5jez2b/can_anyone_replicate_this_strategy/
-#  - http://dark-bid.com/BTFD-only-strategy-that-matters.html
 
 import argparse
 import datetime
@@ -32,7 +33,7 @@ import backtrader as bt
 
 
 class ValueUnlever(bt.observers.Value):
-    '''Extension of regular Value observer to add leveraged view'''
+    """扩展常规 Value 观察器，添加杠杆视图"""
     lines = ('value_lever', 'asset')
     params = (('assetstart', 100000.0), ('lever', True),)
 
@@ -183,48 +184,48 @@ def runstrat(args=None):
 def parse_args(pargs=None):
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description=(' - '.join([
-            'BTFD',
+        description=' - '.join([
+            'BTFD（逢跌买入）策略',
             'http://dark-bid.com/BTFD-only-strategy-that-matters.html',
             ('https://www.reddit.com/r/algotrading/comments/5jez2b/'
-             'can_anyone_replicate_this_strategy/')]))
+             'can_anyone_replicate_this_strategy/')])
         )
 
     parser.add_argument('--offline', required=False, action='store_true',
-                        help='Use offline file with ticker name')
+                        help='使用带股票代码的离线文件')
 
     parser.add_argument('--data', required=False, default='^GSPC',
-                        metavar='TICKER', help='Yahoo ticker to download')
+                        metavar='TICKER', help='要下载的 Yahoo 股票代码')
 
     parser.add_argument('--fromdate', required=False, default='1990-01-01',
                         metavar='YYYY-MM-DD[THH:MM:SS]',
-                        help='Starting date[time]')
+                        help='开始日期[时间]')
 
     parser.add_argument('--todate', required=False, default='2016-10-01',
                         metavar='YYYY-MM-DD[THH:MM:SS]',
-                        help='Ending date[time]')
+                        help='结束日期[时间]')
 
     parser.add_argument('--cerebro', required=False, default='stdstats=False',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--broker', required=False,
                         default='cash=100000.0, coc=True',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--valobserver', required=False,
                         default='assetstart=100000.0',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--strat', required=False,
                         default='approach="highlow"',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--comminfo', required=False, default='leverage=2.0',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--plot', required=False, default='',
                         nargs='?', const='volume=False',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     return parser.parse_args(pargs)
 

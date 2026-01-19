@@ -4,31 +4,31 @@
 #
 # Copyright (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，许可证版本为第 3 版或（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 分发本程序是希望它能有所用处，但不提供任何担保；甚至不提供适销性或特定
+# 用途适用性的默示担保。详情请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序附带的 GNU 通用公共许可证副本。
+# 如果没有，请访问 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
-from __future__ import (absolute_import, division, print_function,)
-#                        unicode_literals)
+"""
+买卖价差数据转 OHLC 示例
+
+演示如何将 Tick 级别的买卖报价数据重采样为 OHLC（开高低收）K线数据
+"""
+from __future__ import (absolute_import, division, print_function, )
 
 import argparse
-import datetime
-
 import backtrader as bt
 import backtrader.feeds as btfeeds
 
 
 class St(bt.Strategy):
+    """简单策略：打印每根K线的 OHLCV 数据"""
+
     def next(self):
         print(','.join(str(x) for x in [
             self.data.datetime.datetime(),
@@ -45,15 +45,15 @@ def runstrat():
     data = btfeeds.GenericCSVData(
         dataname=args.data,
         dtformat='%d/%m/%y',
-        # tmformat='%H%M%S',  # already the default value
-        # datetime=0,  # position at default
-        time=1,  # position of time
-        open=5,  # position of open
+        # tmformat='%H%M%S',  # 时间格式，已是默认值
+        # datetime=0,  # 日期时间列位置，默认为第0列
+        time=1,  # 时间列位置
+        open=5,  # 开盘价列位置
         high=5,
         low=5,
         close=5,
         volume=7,
-        openinterest=-1,  # -1 for not present
+        openinterest=-1,  # -1 表示数据中不包含持仓量
         timeframe=bt.TimeFrame.Ticks)
 
     cerebro.resampledata(data,
@@ -70,17 +70,17 @@ def runstrat():
 def parse_args():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='BidAsk to OHLC')
+        description='买卖价差数据转 OHLC K线')
 
     parser.add_argument('--data', required=False,
                         default='../../datas/bidask2.csv',
-                        help='Data file to be read in')
+                        help='输入数据文件路径')
 
     parser.add_argument('--compression', required=False, default=2, type=int,
-                        help='How much to compress the bars')
+                        help='K线压缩比例（多少个 Tick 合并为一根K线）')
 
     parser.add_argument('--plot', required=False, action='store_true',
-                        help='Plot the vars')
+                        help='是否绘制图表')
 
     return parser.parse_args()
 

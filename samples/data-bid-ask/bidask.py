@@ -2,22 +2,24 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+买卖价数据示例
+
+本示例演示如何使用自定义的买卖价（Bid/Ask）数据格式，
+而非标准的 OHLC 数据结构。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -29,14 +31,14 @@ import backtrader.indicators as btind
 
 
 class BidAskCSV(btfeeds.GenericCSVData):
-    linesoverride = True  # discard usual OHLC structure
-    # datetime must be present and last
+    linesoverride = True  # 丢弃常规 OHLC 结构
+    # datetime 必须存在且在最后
     lines = ('bid', 'ask', 'datetime')
-    # datetime (always 1st) and then the desired order for
+    # datetime（始终第一个）然后是所需的顺序
     params = (
-        # (datetime, 0), # inherited from parent class
-        ('bid', 1),  # default field pos 1
-        ('ask', 2),  # default field pos 2
+        # (datetime, 0),  # 从父类继承
+        ('bid', 1),  # 默认字段位置 1
+        ('ask', 2),  # 默认字段位置 2
     )
 
 
@@ -59,25 +61,25 @@ class St(bt.Strategy):
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description='Bid/Ask Line Hierarchy',
+        description='买卖价数据层次结构',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
 
     parser.add_argument('--data', '-d', action='store',
                         required=False, default='../../datas/bidask.csv',
-                        help='data to add to the system')
+                        help='添加到系统的数据文件')
 
     parser.add_argument('--dtformat', '-dt',
                         required=False, default='%m/%d/%Y %H:%M:%S',
-                        help='Format of datetime in input')
+                        help='输入数据的日期时间格式')
 
     parser.add_argument('--sma', '-s', action='store_true',
                         required=False,
-                        help='Add an SMA to the mix')
+                        help='添加简单移动平均线')
 
     parser.add_argument('--period', '-p', action='store',
                         required=False, default=5, type=int,
-                        help='Period for the sma')
+                        help='简单移动平均线的周期')
 
     return parser.parse_args()
 
@@ -85,11 +87,11 @@ def parse_args():
 def runstrategy():
     args = parse_args()
 
-    cerebro = bt.Cerebro()  # Create a cerebro
+    cerebro = bt.Cerebro()  # 创建 cerebro 引擎
 
     data = BidAskCSV(dataname=args.data, dtformat=args.dtformat)
-    cerebro.adddata(data)  # Add the 1st data to cerebro
-    # Add the strategy to cerebro
+    cerebro.adddata(data)  # 将数据添加到 cerebro
+    # 将策略添加到 cerebro
     cerebro.addstrategy(St, sma=args.sma, period=args.period)
     cerebro.run()
 

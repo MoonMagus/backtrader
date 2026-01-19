@@ -2,22 +2,24 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+开盘价作弊模式示例
+
+本示例演示如何使用 cheat_on_open 模式，允许在当前 K 线的开盘价执行订单，
+而非等到下一根 K 线。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -116,36 +118,34 @@ def runstrat(args=None):
 def parse_args(pargs=None):
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description=(
-            'Cheat-On-Open Sample'
-        )
+        description='开盘价作弊模式示例'
     )
 
     parser.add_argument('--data0', default='../../datas/2005-2006-day-001.txt',
-                        required=False, help='Data to read in')
+                        required=False, help='要读取的数据文件')
 
-    # Defaults for dates
+    # 日期默认值
     parser.add_argument('--fromdate', required=False, default='',
-                        help='Date[time] in YYYY-MM-DD[THH:MM:SS] format')
+                        help='日期[时间]，格式：YYYY-MM-DD[THH:MM:SS]')
 
     parser.add_argument('--todate', required=False, default='',
-                        help='Date[time] in YYYY-MM-DD[THH:MM:SS] format')
+                        help='日期[时间]，格式：YYYY-MM-DD[THH:MM:SS]')
 
     parser.add_argument('--cerebro', required=False, default='',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--broker', required=False, default='',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--sizer', required=False, default='',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--strat', required=False, default='',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     parser.add_argument('--plot', required=False, default='',
                         nargs='?', const='{}',
-                        metavar='kwargs', help='kwargs in key=value format')
+                        metavar='kwargs', help='参数，格式：key=value')
 
     return parser.parse_args(pargs)
 

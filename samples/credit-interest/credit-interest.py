@@ -2,22 +2,23 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+信用利息示例
+
+本示例演示如何配置和计算持仓的信用利息，包括多头和空头持仓的利息计算。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -122,73 +123,73 @@ def parse_args(pargs=None):
 
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='Sample for Slippage')
+        description='信用利息示例')
 
     parser.add_argument('--data', required=False,
                         default='../../datas/2005-2006-day-001.txt',
-                        help='Specific data to be read in')
+                        help='要读取的数据文件')
 
     parser.add_argument('--fromdate', required=False, default=None,
-                        help='Starting date in YYYY-MM-DD format')
+                        help='开始日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--todate', required=False, default=None,
-                        help='Ending date in YYYY-MM-DD format')
+                        help='结束日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--cash', required=False, action='store',
                         type=float, default=50000,
-                        help=('Cash to start with'))
+                        help='初始资金')
 
     parser.add_argument('--period1', required=False, action='store',
                         type=int, default=10,
-                        help=('Fast moving average period'))
+                        help='快速移动平均线周期')
 
     parser.add_argument('--period2', required=False, action='store',
                         type=int, default=30,
-                        help=('Slow moving average period'))
+                        help='慢速移动平均线周期')
 
     parser.add_argument('--interest', required=False, action='store',
                         default=0.0, type=float,
-                        help=('Activate credit interest rate'))
+                        help='启用信用利率')
 
     parser.add_argument('--no-int2pnl', required=False, action='store_false',
-                        help=('Do not assign interest to pnl'))
+                        help='不将利息计入盈亏')
 
     parser.add_argument('--interest_long', required=False, action='store_true',
-                        help=('Credit interest rate for long positions'))
+                        help='多头持仓的信用利率')
 
     pgroup = parser.add_mutually_exclusive_group()
     pgroup.add_argument('--long', required=False, action='store_true',
-                        help=('Do a long only strategy'))
+                        help='仅做多头策略')
 
     pgroup.add_argument('--short', required=False, action='store_true',
-                        help=('Do a long only strategy'))
+                        help='仅做空头策略')
 
     parser.add_argument('--no-exit', required=False, action='store_true',
-                        help=('The 1st taken position will not be exited'))
+                        help='第一个持仓不会被平仓')
 
     parser.add_argument('--stocklike', required=False, action='store_true',
-                        help=('Consider the asset to be stocklike'))
+                        help='将资产视为股票类')
 
     parser.add_argument('--margin', required=False, action='store',
                         default=0.0, type=float,
-                        help=('Margin for future like instruments'))
+                        help='期货类工具的保证金')
 
     parser.add_argument('--mult', required=False, action='store',
                         default=1.0, type=float,
-                        help=('Multiplier for future like instruments'))
+                        help='期货类工具的乘数')
 
     parser.add_argument('--stake', required=False, action='store',
                         default=10, type=int,
-                        help=('Stake to apply'))
+                        help='交易数量')
 
-    # Plot options
+    # 绘图选项
     parser.add_argument('--plot', '-p', nargs='?', required=False,
                         metavar='kwargs', const=True,
-                        help=('Plot the read data applying any kwargs passed\n'
-                              '\n'
-                              'For example:\n'
-                              '\n'
-                              '  --plot style="candle" (to plot candles)\n'))
+                        help='绘制数据图表，可传递参数\n'
+                             '\n'
+                             '例如：\n'
+                             '\n'
+                             '  --plot style="candle"（绘制蜡烛图）\n')
 
     if pargs is not None:
         return parser.parse_args(pargs)

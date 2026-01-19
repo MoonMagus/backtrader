@@ -2,22 +2,24 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+佣金方案示例
+
+本示例演示如何配置不同的佣金方案，包括百分比佣金、固定佣金、
+期货保证金等设置。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -36,73 +38,73 @@ class SMACrossOver(bt.Strategy):
     )
 
     def log(self, txt, dt=None):
-        ''' Logging function fot this strategy'''
+        """策略的日志记录函数"""
         dt = dt or self.datas[0].datetime.date(0)
         print('%s, %s' % (dt.isoformat(), txt))
 
     def notify_order(self, order):
         if order.status in [order.Submitted, order.Accepted]:
-            # Buy/Sell order submitted/accepted to/by broker - Nothing to do
+            # 买卖订单已提交/被经纪商接受 - 无需操作
             return
 
-        # Check if an order has been completed
-        # Attention: broker could reject order if not enougth cash
+        # 检查订单是否已完成
+        # 注意：如果资金不足，经纪商可能会拒绝订单
         if order.status in [order.Completed, order.Canceled, order.Margin]:
             if order.isbuy():
                 self.log(
-                    'BUY EXECUTED, Price: %.2f, Cost: %.2f, Comm %.2f' %
+                    '买入执行, 价格: %.2f, 成本: %.2f, 佣金 %.2f' %
                     (order.executed.price,
                      order.executed.value,
                      order.executed.comm))
-            else:  # Sell
-                self.log('SELL EXECUTED, Price: %.2f, Cost: %.2f, Comm %.2f' %
+            else:  # 卖出
+                self.log('卖出执行, 价格: %.2f, 成本: %.2f, 佣金 %.2f' %
                          (order.executed.price,
                           order.executed.value,
                           order.executed.comm))
 
     def notify_trade(self, trade):
         if trade.isclosed:
-            self.log('TRADE PROFIT, GROSS %.2f, NET %.2f' %
+            self.log('交易盈亏, 毛利 %.2f, 净利 %.2f' %
                      (trade.pnl, trade.pnlcomm))
 
     def __init__(self):
         sma = btind.SMA(self.data, period=self.p.period)
-        # > 0 crossing up / < 0 crossing down
+        # > 0 向上穿越 / < 0 向下穿越
         self.buysell_sig = btind.CrossOver(self.data, sma)
 
     def next(self):
         if self.buysell_sig > 0:
-            self.log('BUY CREATE, %.2f' % self.data.close[0])
-            self.buy(size=self.p.stake)  # keep order ref to avoid 2nd orders
+            self.log('创建买单, %.2f' % self.data.close[0])
+            self.buy(size=self.p.stake)  # 保存订单引用以避免重复下单
 
         elif self.position and self.buysell_sig < 0:
-            self.log('SELL CREATE, %.2f' % self.data.close[0])
+            self.log('创建卖单, %.2f' % self.data.close[0])
             self.sell(size=self.p.stake)
 
 
 def runstrategy():
     args = parse_args()
 
-    # Create a cerebro
+    # 创建 cerebro 引擎
     cerebro = bt.Cerebro()
 
-    # Get the dates from the args
+    # 从参数获取日期
     fromdate = datetime.datetime.strptime(args.fromdate, '%Y-%m-%d')
     todate = datetime.datetime.strptime(args.todate, '%Y-%m-%d')
 
-    # Create the 1st data
+    # 创建数据源
     data = btfeeds.BacktraderCSVData(
         dataname=args.data,
         fromdate=fromdate,
         todate=todate)
 
-    # Add the 1st data to cerebro
+    # 将数据添加到 cerebro
     cerebro.adddata(data)
 
-    # Add a strategy
+    # 添加策略
     cerebro.addstrategy(SMACrossOver, period=args.period, stake=args.stake)
 
-    # Add the commission - only stocks like a for each operation
+    # 设置初始资金
     cerebro.broker.setcash(args.cash)
 
     commtypes = dict(
@@ -110,7 +112,7 @@ def runstrategy():
         perc=bt.CommInfoBase.COMM_PERC,
         fixed=bt.CommInfoBase.COMM_FIXED)
 
-    # Add the commission - only stocks like a for each operation
+    # 设置佣金 - 仅股票类型，每笔操作收取
     cerebro.broker.setcommission(commission=args.comm,
                                  mult=args.mult,
                                  margin=args.margin,
@@ -118,68 +120,64 @@ def runstrategy():
                                  commtype=commtypes[args.commtype],
                                  stocklike=args.stocklike)
 
-    # And run it
+    # 运行回测
     cerebro.run()
 
-    # Plot if requested
+    # 如果请求则绘图
     if args.plot:
         cerebro.plot(numfigs=args.numfigs, volume=False)
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description='Commission schemes',
+        description='佣金方案示例',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,)
 
     parser.add_argument('--data', '-d',
                         default='../../datas/2006-day-001.txt',
-                        help='data to add to the system')
+                        help='添加到系统的数据文件')
 
     parser.add_argument('--fromdate', '-f',
                         default='2006-01-01',
-                        help='Starting date in YYYY-MM-DD format')
+                        help='开始日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--todate', '-t',
                         default='2006-12-31',
-                        help='Starting date in YYYY-MM-DD format')
+                        help='结束日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--stake', default=1, type=int,
-                        help='Stake to apply in each operation')
+                        help='每笔操作的交易数量')
 
     parser.add_argument('--period', default=30, type=int,
-                        help='Period to apply to the Simple Moving Average')
+                        help='简单移动平均线的周期')
 
     parser.add_argument('--cash', default=10000.0, type=float,
-                        help='Starting Cash')
+                        help='初始资金')
 
     parser.add_argument('--comm', default=2.0, type=float,
-                        help=('Commission factor for operation, either a'
-                              'percentage or a per stake unit absolute value'))
+                        help='操作佣金因子，可以是百分比或每单位绝对值')
 
     parser.add_argument('--mult', default=10, type=int,
-                        help='Multiplier for operations calculation')
+                        help='操作计算的乘数')
 
     parser.add_argument('--margin', default=2000.0, type=float,
-                        help='Margin for futures-like operations')
+                        help='期货类操作的保证金')
 
     parser.add_argument('--commtype', required=False, default='none',
                         choices=['none', 'perc', 'fixed'],
-                        help=('Commission - choose none for the old'
-                              ' CommissionInfo behavior'))
+                        help='佣金类型 - 选择 none 使用旧版 CommissionInfo 行为')
 
     parser.add_argument('--stocklike', required=False, action='store_true',
-                        help=('If the operation is for stock-like assets or'
-                              'future-like assets'))
+                        help='操作是针对股票类资产还是期货类资产')
 
     parser.add_argument('--percrel', required=False, action='store_true',
-                        help=('If perc is expressed in relative xx% rather'
-                              'than absolute value 0.xx'))
+                        help='百分比是相对值 xx% 还是绝对值 0.xx')
 
     parser.add_argument('--plot', '-p', action='store_true',
-                        help='Plot the read data')
+                        help='绘制数据图表')
 
     parser.add_argument('--numfigs', '-n', default=1,
-                        help='Plot using numfigs figures')
+                        help='使用的图表数量')
 
     return parser.parse_args()
 

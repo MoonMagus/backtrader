@@ -2,22 +2,23 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+Yahoo 数据测试示例
+
+本示例演示如何使用 Yahoo Finance 数据源进行回测。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -33,13 +34,13 @@ import backtrader.filters as btfilters
 def runstrat():
     args = parse_args()
 
-    # Create a cerebro entity
+    # 创建 cerebro 引擎
     cerebro = bt.Cerebro(stdstats=False)
 
-    # Add a strategy
+    # 添加策略
     cerebro.addstrategy(bt.Strategy)
 
-    # Get the dates from the args
+    # 从参数获取日期
     fromdate = datetime.datetime.strptime(args.fromdate, '%Y-%m-%d')
     todate = datetime.datetime.strptime(args.todate, '%Y-%m-%d')
 
@@ -48,20 +49,20 @@ def runstrat():
         fromdate=fromdate,
         todate=todate)
 
-    # Add the resample data instead of the original
+    # 添加数据（而非原始数据的重采样版本）
     cerebro.adddata(data)
 
-    # Add a simple moving average if requirested
+    # 如果需要，添加简单移动平均线
     cerebro.addindicator(btind.SMA, period=args.period)
 
-    # Add a writer with CSV
+    # 添加 CSV 写入器
     if args.writer:
         cerebro.addwriter(bt.WriterFile, csv=args.wrcsv)
 
-    # Run over everything
+    # 运行回测
     cerebro.run()
 
-    # Plot if requested
+    # 如果请求则绘图
     if args.plot:
         cerebro.plot(style='bar', numfigs=args.numfigs, volume=False)
 
@@ -69,34 +70,34 @@ def runstrat():
 def parse_args():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='Calendar Days Filter Sample')
+        description='日历日过滤器示例')
 
     parser.add_argument('--data', '-d',
                         default='YHOO',
-                        help='Ticker to download from Yahoo')
+                        help='从 Yahoo 下载的股票代码')
 
     parser.add_argument('--fromdate', '-f',
                         default='2006-01-01',
-                        help='Starting date in YYYY-MM-DD format')
+                        help='开始日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--todate', '-t',
                         default='2006-12-31',
-                        help='Starting date in YYYY-MM-DD format')
+                        help='结束日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--period', default=15, type=int,
-                        help='Period to apply to the Simple Moving Average')
+                        help='简单移动平均线的周期')
 
     parser.add_argument('--writer', '-w', action='store_true',
-                        help='Add a writer to cerebro')
+                        help='添加写入器到 cerebro')
 
     parser.add_argument('--wrcsv', '-wc', action='store_true',
-                        help='Enable CSV Output in the writer')
+                        help='在写入器中启用 CSV 输出')
 
     parser.add_argument('--plot', '-p', action='store_true',
-                        help='Plot the read data')
+                        help='绘制数据图表')
 
     parser.add_argument('--numfigs', '-n', default=1, type=int,
-                        help='Plot using numfigs figures')
+                        help='使用的图表数量')
 
     return parser.parse_args()
 

@@ -2,22 +2,24 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+工作日数据对齐示例
+
+本示例演示如何使用 WeekDaysFiller 过滤器来对齐多个数据源的日期，
+填充缺失的工作日数据，使不同数据源的日期保持同步。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -90,37 +92,37 @@ def runstrat():
 def parse_args():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='Sample for aligning with trade ')
+        description='数据对齐示例')
 
     parser.add_argument('--online', required=False, action='store_true',
-                        help='Fetch data online from Yahoo')
+                        help='从 Yahoo 在线获取数据')
 
-    parser.add_argument('--data0', required=True, help='Data 0 to be read in')
-    parser.add_argument('--data1', required=False, help='Data 1 to be read in')
+    parser.add_argument('--data0', required=True, help='要读取的数据 0')
+    parser.add_argument('--data1', required=False, help='要读取的数据 1')
 
     parser.add_argument('--sma', required=False, default=0, type=int,
-                        help='Add a sma to the datas')
+                        help='为数据添加简单移动平均线')
 
     parser.add_argument('--fillclose', required=False, action='store_true',
-                        help='Fill with Close price instead of NaN')
+                        help='使用收盘价填充而非 NaN')
 
     parser.add_argument('--filler', required=False, action='store_true',
-                        help='Add Filler to Datas 0 and 1')
+                        help='为数据 0 和数据 1 添加填充器')
 
     parser.add_argument('--filler0', required=False, action='store_true',
-                        help='Add Filler to Data 0')
+                        help='为数据 0 添加填充器')
 
     parser.add_argument('--filler1', required=False, action='store_true',
-                        help='Add Filler to Data 1')
+                        help='为数据 1 添加填充器')
 
     parser.add_argument('--fromdate', '-f', default='2012-01-01',
-                        help='Starting date in YYYY-MM-DD format')
+                        help='开始日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--todate', '-t', default='2012-12-31',
-                        help='Ending date in YYYY-MM-DD format')
+                        help='结束日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--plot', required=False, action='store_true',
-                        help='Do plot')
+                        help='绘制图表')
 
     return parser.parse_args()
 

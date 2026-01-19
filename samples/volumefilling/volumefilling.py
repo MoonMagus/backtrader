@@ -2,22 +2,24 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 ###############################################################################
 #
-# Copyright (C) 2015-2023 Daniel Rodriguez
+# 版权所有 (C) 2015-2023 Daniel Rodriguez
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# 本程序为自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证的条款
+# 重新分发和/或修改它，可以选择使用许可证的第3版，或者（由您选择）任何更高版本。
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# 本程序的发布是希望它能够有用，但不提供任何担保；甚至没有针对特定用途的
+# 适销性或适用性的暗示担保。有关更多详细信息，请参阅 GNU 通用公共许可证。
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# 您应该已经收到了随本程序一起提供的 GNU 通用公共许可证副本。
+# 如果没有，请参阅 <http://www.gnu.org/licenses/>。
 #
 ###############################################################################
+"""
+成交量填充示例
+
+本示例演示如何使用不同的成交量填充器（Volume Filler）来模拟
+大订单在市场中的部分成交行为。
+"""
 from __future__ import (absolute_import, division, print_function,
                         unicode_literals)
 
@@ -53,14 +55,14 @@ class St(bt.Strategy):
     def start(self):
         self.callcounter = 0
         txtfields = list()
-        txtfields.append('Len')
-        txtfields.append('Datetime')
-        txtfields.append('Open')
-        txtfields.append('High')
-        txtfields.append('Low')
-        txtfields.append('Close')
-        txtfields.append('Volume')
-        txtfields.append('OpenInterest')
+        txtfields.append('序号')
+        txtfields.append('日期')
+        txtfields.append('开盘价')
+        txtfields.append('最高价')
+        txtfields.append('最低价')
+        txtfields.append('收盘价')
+        txtfields.append('成交量')
+        txtfields.append('持仓量')
         print(','.join(txtfields))
 
         self.doop = 0
@@ -77,11 +79,11 @@ class St(bt.Strategy):
         txtfields.append('%.2f' % self.data0.openinterest[0])
         print(','.join(txtfields))
 
-        # Single order
+        # 单笔订单
         if self.doop == 0:
             if not self.position.size:
                 stakevol = (self.data0.volume[0] * self.p.stakeperc) // 100
-                print('++ STAKE VOLUME:', stakevol)
+                print('++ 交易数量:', stakevol)
                 self.buy(size=stakevol)
 
             else:
@@ -133,43 +135,40 @@ def runstrat():
 def parse_args():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        description='Volume Filling Sample')
+        description='成交量填充示例')
 
     parser.add_argument('--data', required=False,
                         default='../../datas/2006-volume-day-001.txt',
-                        help='Data to be read in')
+                        help='要读取的数据文件')
 
     parser.add_argument('--cash', required=False, action='store',
                         default=500e6, type=float,
-                        help=('Starting cash'))
+                        help='初始资金')
 
     parser.add_argument('--filler', required=False, action='store',
                         default=None, choices=FILLERS.keys(),
-                        help=('Apply a volume filler for the execution'))
+                        help='应用于执行的成交量填充器')
 
     parser.add_argument('--filler-args', required=False, action='store',
                         default=None,
-                        help=('kwargs for the filler with format:\n'
-                              '\n'
-                              'arg1=val1,arg2=val2...'))
+                        help='填充器的参数，格式：arg1=val1,arg2=val2...')
 
     parser.add_argument('--stakeperc', required=False, action='store',
                         type=float, default=10.0,
-                        help=('Percentage of 1st bar to use for stake'))
+                        help='使用第一根 K 线成交量的百分比作为交易数量')
 
     parser.add_argument('--opbreak', required=False, action='store',
                         type=int, default=10,
-                        help=('Bars to wait for new op after completing '
-                              'another'))
+                        help='完成一笔操作后等待新操作的 K 线数')
 
     parser.add_argument('--fromdate', '-f', required=False, default=None,
-                        help='Starting date in YYYY-MM-DD format')
+                        help='开始日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--todate', '-t', required=False, default=None,
-                        help='Ending date in YYYY-MM-DD format')
+                        help='结束日期，格式：YYYY-MM-DD')
 
     parser.add_argument('--plot', required=False, action='store_true',
-                        help=('Plot the result'))
+                        help='绘制结果图表')
 
     return parser.parse_args()
 
